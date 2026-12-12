@@ -1,0 +1,61 @@
+{
+  "reference_label": "2024-01",
+  "current_label": "2024-06",
+  "n_reference": 100000,
+  "n_current": 100000,
+  "features": [
+    {
+      "feature": "trip_distance",
+      "ks_stat": 0.033,
+      "ks_p_value": 0.0,
+      "psi": 0.006,
+      "wasserstein": 0.1435,
+      "ref_mean": 3.302,
+      "cur_mean": 3.423,
+      "drifted": false
+    },
+    {
+      "feature": "duration_min",
+      "ks_stat": 0.0593,
+      "ks_p_value": 0.0,
+      "psi": 0.0199,
+      "wasserstein": 1.9796,
+      "ref_mean": 14.996,
+      "cur_mean": 16.975,
+      "drifted": false
+    },
+    {
+      "feature": "passenger_count",
+      "ks_stat": 0.015,
+      "ks_p_value": 0.0,
+      "psi": 0.0016,
+      "wasserstein": 0.037,
+      "ref_mean": 1.327,
+      "cur_mean": 1.292,
+      "drifted": false
+    },
+    {
+      "feature": "PULocationID",
+      "ks_stat": 0.0215,
+      "ks_p_value": 0.0,
+      "psi": 0.0045,
+      "wasserstein": 2.6916,
+      "ref_mean": 166.375,
+      "cur_mean": 163.734,
+      "drifted": false
+    },
+    {
+      "feature": "pickup_hour",
+      "ks_stat": 0.0211,
+      "ks_p_value": 0.0,
+      "psi": 0.006,
+      "wasserstein": 0.2429,
+      "ref_mean": 14.201,
+      "cur_mean": 14.28,
+      "drifted": false
+    }
+  ],
+  "n_drifted_features": 0,
+  "domain_classifier_auc": 0.5632,
+  "overall_drift_detected": false
+}
