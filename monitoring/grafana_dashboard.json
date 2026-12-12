@@ -1,0 +1,30 @@
+{
+  "title": "CloudPulse ML Platform — Service RED & ML Drift Dashboard",
+  "schemaVersion": 39,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Request Rate (RPS) by Model Alias",
+      "type": "timeseries",
+      "targets": [{ "expr": "sum by (model_alias) (rate(cloudpulse_requests_total[1m]))" }]
+    },
+    {
+      "id": 2,
+      "title": "Inference Latency P95 (ms)",
+      "type": "timeseries",
+      "targets": [{ "expr": "histogram_quantile(0.95, sum by (le, model_alias) (rate(cloudpulse_request_latency_seconds_bucket[5m]))) * 1000" }]
+    },
+    {
+      "id": 3,
+      "title": "Predicted ETA Median (min)",
+      "type": "timeseries",
+      "targets": [{ "expr": "histogram_quantile(0.50, sum by (le) (rate(cloudpulse_predicted_eta_minutes_bucket[5m])))" }]
+    },
+    {
+      "id": 4,
+      "title": "Conformal 90% Interval Width P95 (min)",
+      "type": "stat",
+      "targets": [{ "expr": "histogram_quantile(0.95, sum by (le) (rate(cloudpulse_conformal_interval_width_minutes_bucket[5m])))" }]
+    }
+  ]
+}

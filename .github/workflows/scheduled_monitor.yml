@@ -1,0 +1,22 @@
+name: Scheduled Drift Monitor & Closed-Loop Auto-Retraining
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+  repository_dispatch:
+    types: [drift_detected_retrain]
+
+jobs:
+  monitor-and-retrain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - run: uv sync --frozen
+      - name: Run Drift Audit
+        if: github.event_name != 'repository_dispatch'
+        run: uv run cloudpulse monitor-drift --config configs/base.yaml --current-month 2024-06
+      - name: Run Continuous Training DAG (on Drift Trigger)
+        if: github.event_name == 'repository_dispatch'
+        run: uv run cloudpulse run-ct --config configs/base.yaml --oot-month 2024-03

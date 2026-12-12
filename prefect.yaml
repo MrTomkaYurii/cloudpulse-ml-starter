@@ -1,0 +1,13 @@
+# Prefect Cloud Deployment Blueprint (Honors Tier — Lab04)
+name: cloudpulse-ct-pipeline
+prefect-version: 3.0.0
+
+deployments:
+  - name: monthly-continuous-training
+    entrypoint: src/cloudpulse/pipelines/ct_pipeline.py:run_continuous_training_dag
+    parameters:
+      oot_month: "2024-03"
+      run_label: "scheduled_monthly_ct"
+    schedules:
+      - cron: "0 3 5 * *"
+        timezone: "UTC"
