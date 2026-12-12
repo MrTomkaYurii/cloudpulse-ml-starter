@@ -1,0 +1,16 @@
+{
+  "alpha": 0.1,
+  "target_coverage": 0.9,
+  "quantile_q": 6.8072,
+  "empirical_coverage": 0.8886,
+  "avg_interval_width_min": 13.2385,
+  "n_calibration": 50000,
+  "n_test": 100000,
+  "slice_coverage": {
+    "night_00_06": 0.934,
+    "rush_hour": 0.8845,
+    "midday_11_16": 0.8555,
+    "weekend": 0.9008,
+    "airport_jfk_lga": 0.6737
+  }
+}
