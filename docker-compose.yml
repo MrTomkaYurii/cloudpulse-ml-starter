@@ -1,0 +1,17 @@
+services:
+  cloudpulse-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "7860:7860"
+    environment:
+      - CLOUDPULSE_ONNX_PATH=/app/artifacts/champion.onnx
+      - CLOUDPULSE_CONFORMAL_PATH=/app/artifacts/conformal_champion.json
+      - ROUTING_MODE=shadow
+      - CANARY_RATIO=0.2
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7860/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3

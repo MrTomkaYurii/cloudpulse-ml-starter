@@ -1,0 +1,33 @@
+name: CI — Lint, Typecheck & ML Testing Pyramid
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Ruff lint & format check
+        run: |
+          uv run ruff check src tests scripts
+          uv run ruff format --check src tests scripts
+
+      - name: Static type check (mypy)
+        run: uv run mypy src/cloudpulse
+
+      - name: Run 4-Level ML Testing Pyramid (Unit + Data + Behavioral CheckList + Fuzz)
+        run: uv run pytest -v --cov=cloudpulse --cov-report=term-missing
