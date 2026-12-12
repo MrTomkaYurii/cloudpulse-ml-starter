@@ -1,0 +1,33 @@
+stages:
+  validate:
+    cmd: uv run cloudpulse validate --config configs/base.yaml
+    deps:
+      - src/cloudpulse/data/contracts.py
+      - src/cloudpulse/data/validator.py
+    params:
+      - data.train_month
+      - contracts.max_reject_ratio
+    outs:
+      - data/processed/train_validated.parquet
+
+  build_features:
+    cmd: uv run cloudpulse build-features --config configs/base.yaml
+    deps:
+      - data/processed/train_validated.parquet
+      - src/cloudpulse/features/pit_pipeline.py
+    params:
+      - features.rolling_short_window
+      - features.rolling_long_window
+      - features.bayesian_prior_weight
+    outs:
+      - data/processed/train_pit_features.parquet
+      - data/processed/zone_online_features.parquet
+
+  data_benchmark:
+    cmd: uv run cloudpulse data-benchmark --config configs/base.yaml
+    deps:
+      - src/cloudpulse/data/cloud_query.py
+      - src/cloudpulse/features/pit_pipeline.py
+      - src/cloudpulse/evaluation/report_v02.py
+    outs:
+      - reports/v0.2_data_engineering_report.md
