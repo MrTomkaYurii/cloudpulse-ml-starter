@@ -19,6 +19,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set lowercase image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/cloudpulse" >> "$GITHUB_ENV"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -34,12 +37,12 @@ jobs:
         with:
           context: .
           load: true
-          tags: ghcr.io/${{ github.repository_owner }}/cloudpulse:${{ github.sha }}
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
 
       - name: Run Trivy CVE Vulnerability Scanner (Fail on CRITICAL)
         uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
         with:
-          image-ref: ghcr.io/${{ github.repository_owner }}/cloudpulse:${{ github.sha }}
+          image-ref: ${{ env.IMAGE }}:${{ github.sha }}
           format: table
           exit-code: "1"
           ignore-unfixed: true
@@ -51,8 +54,8 @@ jobs:
           context: .
           push: true
           tags: |
-            ghcr.io/${{ github.repository_owner }}/cloudpulse:${{ github.sha }}
-            ghcr.io/${{ github.repository_owner }}/cloudpulse:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
 
       - name: Install uv for smoke test
         if: ${{ env.SERVICE_URL != '' }}
