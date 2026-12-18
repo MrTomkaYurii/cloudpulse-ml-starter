@@ -1,6 +1,7 @@
-name: CI — Lint, Typecheck & ML Testing Pyramid
+name: CI
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
   push:
@@ -10,24 +11,8 @@ jobs:
   quality-gate:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v4
-        with:
-          enable-cache: true
-
-      - name: Install dependencies
-        run: uv sync --frozen
-
-      - name: Ruff lint & format check
-        run: |
-          uv run ruff check src tests scripts
-          uv run ruff format --check src tests scripts
-
-      - name: Static type check (mypy)
-        run: uv run mypy src/cloudpulse
-
-      - name: Run 4-Level ML Testing Pyramid (Unit + Data + Behavioral CheckList + Fuzz)
-        run: uv run pytest -v --cov=cloudpulse --cov-report=term-missing
+      - uses: actions/checkout@v4
+      # TODO (Lab07): встановити uv і залежності за uv.lock
+      # TODO (Lab07): ruff (check і format), mypy
+      # TODO (Lab07): pytest з покриттям; нижче порога покриття CI має падати
+      - run: echo "TODO (Lab07)" && exit 1

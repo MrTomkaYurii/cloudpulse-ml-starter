@@ -58,66 +58,21 @@ def test_invariance_client_id_does_not_alter_prediction(
     behavioral_predictor: tuple[ONNXETAPredictor, OnlineFeatureStoreClient],
 ) -> None:
     """INV: Changing irrelevant metadata (client_id) MUST NOT change the predicted ETA."""
-    pred, fs = behavioral_predictor
-    r1 = PredictRequest(
-        pickup_zone=132,
-        dropoff_zone=161,
-        trip_distance=10.0,
-        pickup_datetime=datetime(2024, 3, 15, 18, 0),
-        client_id="alice",
-    )
-    r2 = PredictRequest(
-        pickup_zone=132,
-        dropoff_zone=161,
-        trip_distance=10.0,
-        pickup_datetime=datetime(2024, 3, 15, 18, 0),
-        client_id="bob_999",
-    )
-    y1, *_ = pred.predict_one(r1, fs)
-    y2, *_ = pred.predict_one(r2, fs)
-    assert abs(y1 - y2) < 1e-6
+    # TODO (Lab07): інваріантність (INV)
+    raise NotImplementedError("TODO (Lab07): інваріантність (INV)")
 
 
 def test_directional_expectation_longer_distance_increases_eta(
     behavioral_predictor: tuple[ONNXETAPredictor, OnlineFeatureStoreClient],
 ) -> None:
     """DIR: Increasing trip_distance from 2 mi to 10 mi MUST increase ETA in >=95% of cases."""
-    pred, fs = behavioral_predictor
-    rng = np.random.default_rng(42)
-    passed = 0
-    total = 50
-    for _ in range(total):
-        pu = int(rng.integers(1, 260))
-        do = int(rng.integers(1, 260))
-        hr = int(rng.integers(0, 24))
-        dt = datetime(2024, 3, 15, hr, 15)
-        y_short, *_ = pred.predict_one(
-            PredictRequest(pickup_zone=pu, dropoff_zone=do, trip_distance=2.0, pickup_datetime=dt), fs
-        )
-        y_long, *_ = pred.predict_one(
-            PredictRequest(pickup_zone=pu, dropoff_zone=do, trip_distance=10.0, pickup_datetime=dt), fs
-        )
-        if y_long > y_short:
-            passed += 1
-    pass_rate = passed / total
-    assert pass_rate >= 0.95, f"Directional expectation failed: pass_rate={pass_rate:.2%}"
+    # TODO (Lab07): напрямок (DIR)
+    raise NotImplementedError("TODO (Lab07): напрямок (DIR)")
 
 
 def test_onnx_inference_latency_sla_gate(
     behavioral_predictor: tuple[ONNXETAPredictor, OnlineFeatureStoreClient],
 ) -> None:
     """SLA Gate: Single-request ONNX p95 latency MUST stay strictly below 10.0 ms."""
-    pred, fs = behavioral_predictor
-    req = PredictRequest(
-        pickup_zone=161,
-        dropoff_zone=236,
-        trip_distance=4.2,
-        pickup_datetime=datetime(2024, 3, 15, 10, 0),
-    )
-    lats: list[float] = []
-    for _ in range(100):
-        t0 = time.perf_counter()
-        pred.predict_one(req, fs)
-        lats.append((time.perf_counter() - t0) * 1000.0)
-    p95 = float(np.percentile(lats, 95))
-    assert p95 < 10.0, f"Latency SLA violated: p95={p95:.3f} ms"
+    # TODO (Lab07): межа затримки (SLA)
+    raise NotImplementedError("TODO (Lab07): межа затримки (SLA)")

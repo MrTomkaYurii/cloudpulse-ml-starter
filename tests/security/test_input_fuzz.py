@@ -14,38 +14,17 @@ from cloudpulse.models.onnx_export import export_lightgbm_to_onnx
 from cloudpulse.serving.app import create_app
 
 
-@pytest.mark.parametrize(
-    "bad_payload",
-    [
-        {
-            "pickup_zone": 9999,
-            "dropoff_zone": 1,
-            "trip_distance": 2.0,
-            "pickup_datetime": "2024-03-15T10:00:00",
-        },
-        {
-            "pickup_zone": 1,
-            "dropoff_zone": -5,
-            "trip_distance": 2.0,
-            "pickup_datetime": "2024-03-15T10:00:00",
-        },
-        {"pickup_zone": 1, "dropoff_zone": 2, "trip_distance": 0.0, "pickup_datetime": "2024-03-15T10:00:00"},
-        {
-            "pickup_zone": 1,
-            "dropoff_zone": 2,
-            "trip_distance": 5000.0,
-            "pickup_datetime": "2024-03-15T10:00:00",
-        },
-        {"pickup_zone": 1, "dropoff_zone": 2, "trip_distance": 2.0, "pickup_datetime": "not-a-date"},
-        {
-            "pickup_zone": 1,
-            "dropoff_zone": 2,
-            "trip_distance": 2.0,
-            "pickup_datetime": "2024-03-15T10:00:00",
-            "passenger_count": -1,
-        },
-    ],
-)
+# TODO (Lab07): щонайменше 6 різних некоректних запитів (тип, межі, формат, пропуски).
+BAD_PAYLOADS: list[dict[str, object]] = [
+    {"pickup_zone": 9999, "dropoff_zone": 1, "trip_distance": 2.0, "pickup_datetime": "2024-03-15T10:00:00"},
+]
+
+
+def test_enough_adversarial_cases() -> None:
+    assert len(BAD_PAYLOADS) >= 6, "TODO (Lab07): додайте некоректні запити"
+
+
+@pytest.mark.parametrize("bad_payload", BAD_PAYLOADS)
 def test_adversarial_and_malformed_inputs_never_500(tmp_path: Path, bad_payload: dict[str, object]) -> None:
     raw = generate_synthetic_trips(n_rows=300, seed=42, month="2024-01")
     df = raw.with_columns(

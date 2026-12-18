@@ -1,10 +1,10 @@
-name: CD — Build Docker, Trivy Scan, GHCR & Smoke Test
+name: CD
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     tags: ["v*"]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,56 +13,11 @@ permissions:
 jobs:
   build-scan-deploy:
     runs-on: ubuntu-latest
-    env:
-      SERVICE_URL: ${{ secrets.SERVICE_URL }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set lowercase image name
-        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/cloudpulse" >> "$GITHUB_ENV"
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Log in to GitHub Container Registry (GHCR)
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build Docker image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          load: true
-          tags: ${{ env.IMAGE }}:${{ github.sha }}
-
-      - name: Run Trivy CVE Vulnerability Scanner (Fail on CRITICAL)
-        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
-        with:
-          image-ref: ${{ env.IMAGE }}:${{ github.sha }}
-          format: table
-          exit-code: "1"
-          ignore-unfixed: true
-          severity: CRITICAL
-
-      - name: Push verified image to GHCR
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true
-          tags: |
-            ${{ env.IMAGE }}:${{ github.sha }}
-            ${{ env.IMAGE }}:latest
-
-      - name: Install uv for smoke test
-        if: ${{ env.SERVICE_URL != '' }}
-        uses: astral-sh/setup-uv@v4
-
-      - name: Post-Deploy Live Smoke Test (when SERVICE_URL secret is configured)
-        if: ${{ env.SERVICE_URL != '' }}
-        run: |
-          uv sync --frozen
-          uv run python scripts/smoke_test_live.py --url "$SERVICE_URL"
+      - uses: actions/checkout@v4
+      # TODO (Lab07): вхід у ghcr.io (ім'я образу лише малими літерами)
+      # TODO (Lab07): зібрати образ
+      # TODO (Lab07): просканувати Trivy (версія v0.35.0 або новіша); CRITICAL зупиняє реліз
+      # TODO (Lab07): опублікувати образ лише після успішного сканування
+      # TODO (Lab07): smoke-тест розгорнутого сервісу (scripts/smoke_test_live.py)
+      - run: echo "TODO (Lab07)" && exit 1
