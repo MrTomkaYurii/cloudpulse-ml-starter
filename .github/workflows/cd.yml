@@ -35,7 +35,7 @@ jobs:
           tags: ghcr.io/${{ github.repository_owner }}/cloudpulse:${{ github.sha }}
 
       - name: Run Trivy CVE Vulnerability Scanner (Fail on CRITICAL)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
         with:
           image-ref: ghcr.io/${{ github.repository_owner }}/cloudpulse:${{ github.sha }}
           format: table
