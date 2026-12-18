@@ -97,55 +97,8 @@ def materialize_online_features(
     db_url: str | None = None,
 ) -> int:
     """Idempotently upsert zone_online_features into Neon PostgreSQL or SQLite."""
-    url = resolve_database_url(db_url)
-    df = pl.read_parquet(zone_parquet_path)
-    engine = create_engine(url)
-
-    ddl = """
-    CREATE TABLE IF NOT EXISTS zone_online_features (
-        pu_location_id INTEGER PRIMARY KEY,
-        pu_zone_trips_1h DOUBLE PRECISION NOT NULL,
-        pu_zone_mean_eta_1h DOUBLE PRECISION NOT NULL,
-        pu_zone_trips_24h DOUBLE PRECISION NOT NULL,
-        pu_zone_mean_eta_24h DOUBLE PRECISION NOT NULL,
-        feature_timestamp TEXT NOT NULL
-    )
-    """
-    upsert_sql = """
-    INSERT INTO zone_online_features (
-        pu_location_id, pu_zone_trips_1h, pu_zone_mean_eta_1h,
-        pu_zone_trips_24h, pu_zone_mean_eta_24h, feature_timestamp
-    ) VALUES (
-        :pu_location_id, :pu_zone_trips_1h, :pu_zone_mean_eta_1h,
-        :pu_zone_trips_24h, :pu_zone_mean_eta_24h, :feature_timestamp
-    )
-    ON CONFLICT (pu_location_id) DO UPDATE SET
-        pu_zone_trips_1h = excluded.pu_zone_trips_1h,
-        pu_zone_mean_eta_1h = excluded.pu_zone_mean_eta_1h,
-        pu_zone_trips_24h = excluded.pu_zone_trips_24h,
-        pu_zone_mean_eta_24h = excluded.pu_zone_mean_eta_24h,
-        feature_timestamp = excluded.feature_timestamp
-    """
-
-    rows = [
-        {
-            "pu_location_id": int(r["PULocationID"]),
-            "pu_zone_trips_1h": float(r["pu_zone_trips_1h"]),
-            "pu_zone_mean_eta_1h": float(r["pu_zone_mean_eta_1h"]),
-            "pu_zone_trips_24h": float(r["pu_zone_trips_24h"]),
-            "pu_zone_mean_eta_24h": float(r["pu_zone_mean_eta_24h"]),
-            "feature_timestamp": str(r["feature_timestamp"]),
-        }
-        for r in df.to_dicts()
-    ]
-
-    with engine.begin() as conn:
-        conn.execute(text(ddl))
-        conn.execute(text(upsert_sql), rows)
-    engine.dispose()
-
-    logger.info("Idempotently upserted {} rows into zone_online_features ({})", len(rows), url.split("@")[-1])
-    return len(rows)
+    # TODO (Lab04): ідемпотентний UPSERT ознак зон у PostgreSQL/SQLite
+    raise NotImplementedError("TODO (Lab04): ідемпотентний UPSERT ознак зон у PostgreSQL/SQLite")
 
 
 def run_continuous_training_dag(
