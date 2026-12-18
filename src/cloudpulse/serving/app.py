@@ -93,41 +93,8 @@ def create_app(
 
     @app.post("/predict", response_model=PredictResponse)
     def predict(req: PredictRequest, background_tasks: BackgroundTasks) -> PredictResponse:
-        if state["predictor"] is None:
-            raise HTTPException(status_code=503, detail="Model not loaded")
-        pred: ONNXETAPredictor = state["predictor"]
-        fs: OnlineFeatureStoreClient = state["feature_store"]
-        log_store: PredictionLogStore = state["log_store"]
-
-        req_id = uuid.uuid4().hex[:16]
-        y_hat, low, high, inf_ms, fs_ms, feat_dict = pred.predict_one(req, fs)
-        total_ms = round(inf_ms + fs_ms, 3)
-
-        background_tasks.add_task(
-            log_store.log_prediction,
-            request_id=req_id,
-            client_id=req.client_id,
-            model_version=pred.model_version,
-            model_alias=pred.model_alias,
-            features=feat_dict,
-            y_pred=y_hat,
-            y_low=low,
-            y_high=high,
-            latency_ms=total_ms,
-            is_shadow=False,
-        )
-
-        return PredictResponse(
-            request_id=req_id,
-            eta_minutes=y_hat,
-            interval_low=low,
-            interval_high=high,
-            confidence_level=0.90,
-            model_version=pred.model_version,
-            model_alias=pred.model_alias,
-            latency_ms=total_ms,
-            feature_lookup_ms=fs_ms,
-        )
+        # TODO (Lab05): ендпоінт /predict (маршрут, прогноз, метрики, фонове логування)
+        raise NotImplementedError("TODO (Lab05): ендпоінт /predict (маршрут, прогноз, метрики, фонове логування)")
 
     @app.post("/predict_batch", response_model=BatchPredictResponse)
     def predict_batch(req: BatchPredictRequest) -> BatchPredictResponse:
