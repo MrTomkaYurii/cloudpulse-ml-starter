@@ -1,4 +1,4 @@
-name: CD — Build Docker, Trivy Scan, GHCR & Deploy to HF Spaces
+name: CD — Build Docker, Trivy Scan, GHCR & Smoke Test
 
 on:
   push:
@@ -13,6 +13,8 @@ permissions:
 jobs:
   build-scan-deploy:
     runs-on: ubuntu-latest
+    env:
+      SERVICE_URL: ${{ secrets.SERVICE_URL }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -52,7 +54,12 @@ jobs:
             ghcr.io/${{ github.repository_owner }}/cloudpulse:${{ github.sha }}
             ghcr.io/${{ github.repository_owner }}/cloudpulse:latest
 
-      - name: Post-Deploy Live Smoke Test (when HF_SPACE_URL secret is configured)
-        if: ${{ secrets.HF_SPACE_URL != '' }}
+      - name: Install uv for smoke test
+        if: ${{ env.SERVICE_URL != '' }}
+        uses: astral-sh/setup-uv@v4
+
+      - name: Post-Deploy Live Smoke Test (when SERVICE_URL secret is configured)
+        if: ${{ env.SERVICE_URL != '' }}
         run: |
-          uv run python scripts/smoke_test_live.py --url "${{ secrets.HF_SPACE_URL }}"
+          uv sync --frozen
+          uv run python scripts/smoke_test_live.py --url "$SERVICE_URL"
