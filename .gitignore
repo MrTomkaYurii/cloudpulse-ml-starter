@@ -8,3 +8,17 @@ __pycache__/
 *.db
 artifacts/
 figures/
+mlruns/
+mlartifacts/
+mlflow.db
+artifacts/
+models_chaos/
+__pycache__/
+.pytest_cache/
+unsafe_demo/
+models/
+.hypothesis/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars

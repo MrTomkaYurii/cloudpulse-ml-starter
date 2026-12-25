@@ -1,5 +1,6 @@
 """Deterministic BikePulse urban mobility dataset generator with realistic defects (Lecture 01)."""
 from __future__ import annotations
+
 import numpy as np
 import pandas as pd
 

@@ -1,0 +1,6 @@
+# Так робити не треба: повний образ, усі бібліотеки навчання, увесь проєкт, root.
+FROM python:3.12
+WORKDIR /app
+COPY . .
+RUN pip install --no-cache-dir -e . onnxruntime sqlalchemy "psycopg[binary]"
+CMD ["uvicorn", "bikepulse.serving.app:app", "--host", "0.0.0.0", "--port", "7860"]

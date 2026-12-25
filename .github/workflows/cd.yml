@@ -1,0 +1,57 @@
+# Випуск: образ, сканування, реєстр, сервер, жива перевірка, відкат.
+name: CD
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write # лише щоб покласти образ у реєстр
+
+concurrency: # два випуски одночасно не потрібні, але й обривати випуск не можна
+  group: cd
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: src
+      # На GitHub змінної REGISTRY немає, тож образ піде в ghcr.io
+      IMAGE: ${{ vars.REGISTRY || 'ghcr.io' }}/${{ github.repository }}:${{ github.sha }}
+      # Trivy 0.77.0, закріплений за відбитком образу
+      TRIVY: aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - name: Модель v4
+        run: |
+          uv sync --frozen --group export --group serving
+          uv run --no-sync python scripts/build_model.py
+
+      - name: Зібрати образ
+        run: docker build --build-arg "GIT_SHA=${{ github.sha }}" -t "${IMAGE,,}" .
+      - name: Сканувати образ
+        run: |
+          trivy() { docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/trivy "$TRIVY" "$@"; }
+          trivy image --quiet --scanners vuln --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 "${IMAGE,,}"
+          trivy image --quiet --format cyclonedx "${IMAGE,,}" > sbom.json
+          echo "Складових у переліку: $(grep -c '"bom-ref"' sbom.json)"
+
+      - name: Увійти в реєстр
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ vars.REGISTRY || 'ghcr.io' }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.REGISTRY_TOKEN || secrets.GITHUB_TOKEN }}
+      - name: Покласти образ у реєстр
+        run: docker push "${IMAGE,,}"
+
+      - name: Випустити й перевірити
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: bash scripts/deploy.sh "${IMAGE,,}" "${{ github.sha }}"
