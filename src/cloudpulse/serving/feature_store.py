@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from sqlalchemy import create_engine, text
 
-from cloudpulse.pipelines.ct_pipeline import resolve_database_url
+from cloudpulse.db_url import resolve_database_url
 
 
 @dataclass(frozen=True)
