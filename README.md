@@ -22,7 +22,23 @@
 ```bash
 git clone https://github.com/MrTomkaYurii/cloudpulse-ml-lectures.git
 cd cloudpulse-ml-lectures
-uv sync
 git checkout lec-01
+uv sync
 uv run python demos/lec01_antipattern_vs_clean.py
+```
+
+## Файли лекції 1 (гілка `lec-01`)
+
+| Файл | Навіщо |
+|---|---|
+| `demos/lec01_full_benchmark.py` | Повний експеримент: усі числа з тексту лекції (близько 15 с) |
+| `demos/lec01_antipattern_vs_clean.py` | Коротка версія: 12 000 поїздок, числа інші |
+| `demos/lec01_quality_demo.py` | Навмисно зіпсований файл для Ruff і Mypy |
+| `uv.lock` | Точні версії всіх пакетів |
+| `.devcontainer/devcontainer.json` | Середовище для GitHub Codespaces |
+
+```bash
+uv run python demos/lec01_full_benchmark.py
+uv run ruff check demos/lec01_quality_demo.py   # знайде 2 помилки, так і задумано
+uv run mypy demos/lec01_quality_demo.py         # теж 2
 ```
