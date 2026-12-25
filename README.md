@@ -35,7 +35,7 @@
 | `starter/lab-03` | `v0.3` | MLflow 3 (`skops`), Optuna NSGA-II Pareto, Split Conformal Prediction |
 | `starter/lab-04` | `v0.4` | Prefect Cloud CT DAG, 4-Gate Promotion Gate, Neon PostgreSQL UPSERT |
 | `starter/lab-05` | `v0.5` | ONNX Runtime (22×), FastAPI Online Serving, Multi-Stage Docker, Locust |
-| `starter/lab-06` | `v0.6` | Hugging Face Spaces Deploy, Shadow/Canary Sticky Router, SRM `/ab-report` |
+| `starter/lab-06` | `v0.6` | Render Deploy, Shadow/Canary Sticky Router, SRM `/ab-report` |
 | `starter/lab-07` | `v0.7` | Піраміда ML-тестування (CheckList + Fuzzing), GitHub Actions CI/CD + Trivy |
 | `starter/lab-08` | `v0.8` | Prometheus + Grafana Cloud, PSI & Domain Classifier Drift, Hysteresis Auto-Retrain |
 | `starter/lab-09` | `v0.9` | Real-Time TreeSHAP (`POST /explain`), Slice Fairness Audit, LLMOps Guardrails |
