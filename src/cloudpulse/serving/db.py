@@ -6,9 +6,10 @@ import json
 from datetime import UTC, datetime
 from typing import Any
 
+from loguru import logger
 from sqlalchemy import create_engine, text
 
-from cloudpulse.pipelines.ct_pipeline import resolve_database_url
+from cloudpulse.db_url import resolve_database_url
 
 PREDICTION_LOGS_DDL = """
 CREATE TABLE IF NOT EXISTS prediction_logs (
@@ -54,8 +55,11 @@ class PredictionLogStore:
         self.db_url = resolve_database_url(db_url)
         self._engine = create_engine(self.db_url)
         ddl = PREDICTION_LOGS_PG_DDL if "postgres" in self.db_url else PREDICTION_LOGS_DDL
-        with self._engine.begin() as conn:
-            conn.execute(text(ddl))
+        try:
+            with self._engine.begin() as conn:
+                conn.execute(text(ddl))
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Prediction log database unavailable: {}", type(exc).__name__)
 
     def log_prediction(
         self,

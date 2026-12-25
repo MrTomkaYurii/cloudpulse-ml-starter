@@ -1,4 +1,4 @@
-"""Live traffic replay & Hugging Face Spaces Wake-Up Retry client (handles 48h sleep cold start)."""
+"""Live traffic replay with Wake-Up Retry (a free Render service sleeps after 15 idle minutes)."""
 
 from __future__ import annotations
 
@@ -9,8 +9,8 @@ import time
 import httpx
 
 
-def wait_for_ready(base_url: str, timeout_seconds: float = 60.0) -> None:
-    """Poll /ready with exponential backoff until the cloud Space wakes up."""
+def wait_for_ready(base_url: str, timeout_seconds: float = 180.0) -> None:
+    """Poll /ready with exponential backoff until the cloud service wakes up."""
     deadline = time.monotonic() + timeout_seconds
     delay = 1.0
     url = f"{base_url.rstrip('/')}/ready"

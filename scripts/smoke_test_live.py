@@ -1,4 +1,4 @@
-"""Post-deployment live HTTPS smoke test with Wake-Up Retry for Hugging Face Spaces (v0.7)."""
+"""Post-deployment live HTTPS smoke test with Wake-Up Retry for Render (v0.7)."""
 
 from __future__ import annotations
 
@@ -8,8 +8,8 @@ import time
 import httpx
 
 
-def run_live_smoke_test(base_url: str, timeout_seconds: float = 60.0) -> None:
-    """Wake up Space, verify /ready, /model-info, /predict SLA and Conformal interval validity."""
+def run_live_smoke_test(base_url: str, timeout_seconds: float = 180.0) -> None:
+    """Wake up the service, verify /ready, /model-info, /predict SLA and Conformal interval validity."""
     url = base_url.rstrip("/")
     deadline = time.monotonic() + timeout_seconds
     delay = 1.5
