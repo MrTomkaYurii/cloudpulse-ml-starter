@@ -46,7 +46,7 @@ def generate_v05_report(bench: ONNXBenchmarkResult, out_path: Path) -> Path:
         "  1. Додати **Shadow / Canary Traffic Router** (`sha256(client_id)` sticky routing) "
         "між `@champion` і `@challenger`.",
         "  2. Реалізувати `/ab-report` із перевіркою **SRM ($\\chi^2$)** та веб-UI.",
-        "  3. Підготувати деплой у **Hugging Face Spaces (Docker SDK)** + **Wake-Up Retry** клієнт.",
+        "  3. Підготувати деплой у **Render (Docker, план Free)** + **Wake-Up Retry** клієнт.",
         "",
     ]
     out_path.write_text("\n".join(lines), encoding="utf-8")
