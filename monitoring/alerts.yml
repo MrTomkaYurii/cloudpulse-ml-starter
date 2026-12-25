@@ -1,0 +1,31 @@
+groups:
+  - name: bikepulse
+    rules:
+      - alert: ApiErrors
+        expr: sum(rate(bikepulse_requests_total{code=~"5.."}[5m])) / sum(rate(bikepulse_requests_total[5m])) > 0.01
+        for: 5m
+        labels: {severity: page}
+        annotations: {summary: "Кожен сотий запит падає", action: "Відкотити останній випуск: scripts/deploy.sh"}
+      - alert: SlowAnswers
+        expr: histogram_quantile(0.95, sum by (le) (rate(bikepulse_request_seconds_bucket{endpoint="/predict"}[5m]))) > 0.1
+        for: 10m
+        labels: {severity: page}
+        annotations: {summary: "П'ять відсотків людей чекають понад 100 мс", action: "Дивитися навантаження й базу"}
+      - alert: TooManyRefusals
+        expr: sum(rate(bikepulse_requests_total{endpoint="/predict",code="422"}[10m])) / sum(rate(bikepulse_requests_total{endpoint="/predict"}[10m])) > 0.05
+        for: 10m
+        labels: {severity: page}
+        annotations: {summary: "Відхиляємо понад 5% запитів", action: "Шукати зламане джерело даних. Не перенавчати"}
+      - alert: PredictionsWorse
+        expr: bikepulse_mae_minutes > 1.35 * 1.64
+        for: 25h                # дві щодобові перевірки поспіль
+        labels: {severity: ticket}
+        annotations: {summary: "Похибка на третину більша за екзаменаційну", action: "Автомат запустить перенавчання"}
+      - alert: InputsChanged
+        expr: max(bikepulse_psi) > 0.25 or bikepulse_domain_auc > 0.70
+        labels: {severity: info}
+        annotations: {summary: "Запити не схожі на навчальні", action: "Подивитися, яка ознака змінилася"}
+      - alert: MonitorSilent
+        expr: time() - push_time_seconds{job="bikepulse_monitor"} > 26 * 3600
+        labels: {severity: ticket}
+        annotations: {summary: "Щодобова перевірка не запускалась", action: "Дивитися розклад Prefect"}

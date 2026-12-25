@@ -1,0 +1,48 @@
+# Перевірка кожної зміни. Швидке спершу, перша невдача зупиняє все.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read # цей конвеєр нічого не публікує, тож і права записувати не має
+
+concurrency: # новий коміт у тій самій гілці скасовує стару перевірку
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pyramid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: src
+      # Gitleaks, закріплений за відбитком образу
+      GITLEAKS: zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+    steps:
+      # Дії закріплені за комітом, а не за міткою: мітку можна переставити на інший код
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # потрібна вся історія, щоб побачити кожен коміт зміни
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - name: 0. Чи немає секретів у комітах
+        run: git log -p "origin/${{ github.base_ref }}..HEAD" | docker run --rm -i "$GITLEAKS" stdin --no-banner --redact --verbose
+
+      - name: Бібліотеки точно з uv.lock
+        run: uv sync --frozen --group export --group serving
+      - name: 1. Код без запуску
+        run: |
+          uv run --no-sync ruff check src tests scripts
+          uv run --no-sync mypy src/bikepulse/serving
+      - name: 2. Код і дані
+        run: uv run --no-sync pytest -q -W ignore tests --ignore=tests/behavior --ignore=tests/security
+      - name: Модель v4
+        run: uv run --no-sync python scripts/build_model.py
+      - name: 3. Поведінка моделі
+        run: uv run --no-sync pytest -q -W ignore tests/behavior
+      - name: 4. Чужі запити
+        run: uv run --no-sync pytest -q -W ignore tests/security
