@@ -1,0 +1,30 @@
+stages:
+  prepare:
+    cmd: python -m bikepulse.pipeline prepare
+    deps:
+      - src/bikepulse/data.py
+      - src/bikepulse/contracts.py
+    params:
+      - data
+    outs:
+      - data/raw/trips.parquet
+  validate:
+    cmd: python -m bikepulse.pipeline validate
+    deps:
+      - data/raw/trips.parquet
+      - src/bikepulse/contracts.py
+    params:
+      - contracts
+    outs:
+      - data/clean/trips.parquet
+      - data/quarantine/dlq.parquet
+  features:
+    cmd: python -m bikepulse.pipeline features
+    deps:
+      - data/clean/trips.parquet
+      - src/bikepulse/features.py
+    params:
+      - features
+    outs:
+      - data/features/train_pit.parquet
+      - data/features/station_online.parquet

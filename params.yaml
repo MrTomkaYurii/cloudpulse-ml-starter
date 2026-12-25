@@ -1,0 +1,9 @@
+data:
+  n_rows: 150000
+  seed: 42
+contracts:
+  max_bad_ratio: 0.05
+features:
+  m: 10.0
+  k: 50
+  delay_min: 5.0

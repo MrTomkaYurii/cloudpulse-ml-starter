@@ -1,5 +1,6 @@
 """Deterministic BikePulse urban mobility dataset generator with realistic defects (Lecture 01)."""
 from __future__ import annotations
+
 import numpy as np
 import pandas as pd
 
@@ -9,7 +10,7 @@ def generate_bikepulse_trips(n_rows: int = 12_000, seed: int = 42, inject_defect
     rng = np.random.default_rng(seed)
     timestamps = pd.date_range("2026-03-01", periods=n_rows, freq="3min")
     hour = timestamps.hour.to_numpy()
-    dow = timestamps.dayofweek.to_numpy()
+    dow = timestamps.day_of_week.to_numpy()
     is_weekend = (dow >= 5).astype(float)
     station_id = rng.integers(1, 41, size=n_rows)
     is_hub = np.isin(station_id, [1, 2, 3, 4]).astype(float)  # Central railway / university hubs

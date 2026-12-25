@@ -22,7 +22,43 @@
 ```bash
 git clone https://github.com/MrTomkaYurii/cloudpulse-ml-lectures.git
 cd cloudpulse-ml-lectures
-uv sync
 git checkout lec-01
+uv sync
 uv run python demos/lec01_antipattern_vs_clean.py
+```
+
+## Файли лекції 1 (гілка `lec-01`)
+
+| Файл | Навіщо |
+|---|---|
+| `demos/lec01_full_benchmark.py` | Повний експеримент: усі числа з тексту лекції (близько 15 с) |
+| `demos/lec01_antipattern_vs_clean.py` | Коротка версія: 12 000 поїздок, числа інші |
+| `demos/lec01_quality_demo.py` | Навмисно зіпсований файл для Ruff і Mypy |
+| `uv.lock` | Точні версії всіх пакетів |
+| `.devcontainer/devcontainer.json` | Середовище для GitHub Codespaces |
+
+```bash
+uv run python demos/lec01_full_benchmark.py
+uv run ruff check demos/lec01_quality_demo.py   # знайде 2 помилки, так і задумано
+uv run mypy demos/lec01_quality_demo.py         # теж 2
+```
+
+## Файли лекції 2 (гілка `lec-02`)
+
+| Файл | Навіщо |
+|---|---|
+| `src/bikepulse/contracts.py` | Контракт Pandera, карантин, запобіжник |
+| `src/bikepulse/features.py` | Ознаки на момент часу |
+| `src/bikepulse/pipeline.py`, `dvc.yaml`, `params.yaml` | Три стадії конвеєра DVC |
+| `demos/lec02_full_pipeline.py` | Повний експеримент: числа лекції (близько 20 с) |
+| `demos/lec02_engines.py` | Pandas, Polars, DuckDB; CSV проти Parquet |
+| `demos/lec02_pit_and_dlq.py` | Коротка версія: 5 000 поїздок |
+| `tests/` | Перевірки контракту й витоку |
+
+```bash
+git checkout lec-02
+uv sync
+uv run pytest
+uv run python demos/lec02_full_pipeline.py
+uv run dvc repro        # лише те, що змінилося
 ```

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import pathlib
 import time
+
 import lightgbm as lgb
 import matplotlib
 import numpy as np

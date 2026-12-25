@@ -1,0 +1,73 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m bikepulse.pipeline prepare
+    deps:
+    - path: src/bikepulse/contracts.py
+      hash: md5
+      md5: a068bbc5887abe8e97e28d31f3e4feff
+      size: 3349
+    - path: src/bikepulse/data.py
+      hash: md5
+      md5: 28cb918cc9e49988cc982ff350c92c2e
+      size: 2283
+    params:
+      params.yaml:
+        data:
+          n_rows: 150000
+          seed: 42
+    outs:
+    - path: data/raw/trips.parquet
+      hash: md5
+      md5: dc7a2648b8838b22d2587e5e27278531
+      size: 2191139
+  validate:
+    cmd: python -m bikepulse.pipeline validate
+    deps:
+    - path: data/raw/trips.parquet
+      hash: md5
+      md5: dc7a2648b8838b22d2587e5e27278531
+      size: 2191139
+    - path: src/bikepulse/contracts.py
+      hash: md5
+      md5: a068bbc5887abe8e97e28d31f3e4feff
+      size: 3349
+    params:
+      params.yaml:
+        contracts:
+          max_bad_ratio: 0.05
+    outs:
+    - path: data/clean/trips.parquet
+      hash: md5
+      md5: b5d783d93fa2f3b4c60c538b4b607b55
+      size: 2159177
+    - path: data/quarantine/dlq.parquet
+      hash: md5
+      md5: 95354da054e58bdaae280c22b8a90888
+      size: 51062
+  features:
+    cmd: python -m bikepulse.pipeline features
+    deps:
+    - path: data/clean/trips.parquet
+      hash: md5
+      md5: b5d783d93fa2f3b4c60c538b4b607b55
+      size: 2159177
+    - path: src/bikepulse/features.py
+      hash: md5
+      md5: fb41a6e7b82784d0cb5b2420f53c24bd
+      size: 2983
+    params:
+      params.yaml:
+        features:
+          m: 10.0
+          k: 50
+          delay_min: 5.0
+    outs:
+    - path: data/features/station_online.parquet
+      hash: md5
+      md5: 19a03f9b368a9f8ca4e4916541beaae8
+      size: 2400
+    - path: data/features/train_pit.parquet
+      hash: md5
+      md5: 1191cf3f48238d826bd6ac80fdb3310c
+      size: 4071218
