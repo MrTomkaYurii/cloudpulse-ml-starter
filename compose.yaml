@@ -1,0 +1,18 @@
+# docker compose up --build: сервіс і база для журналу. Пароль лежить у файлі .env поруч.
+services:
+  api:
+    build: .
+    image: bikepulse-api:0.5
+    ports: ["7860:7860"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://bike:${PGPASSWORD}@db/bikepulse
+      ROUTING_MODE: ${ROUTING_MODE:-single}
+      CANARY_RATIO: ${CANARY_RATIO:-0}
+    mem_limit: 512m
+    cpus: 2
+    depends_on:
+      db: {condition: service_healthy}
+  db:
+    image: postgres:17
+    environment: {POSTGRES_USER: bike, POSTGRES_DB: bikepulse, POSTGRES_PASSWORD: "${PGPASSWORD}"}
+    healthcheck: {test: ["CMD", "pg_isready", "-U", "bike"], interval: 3s}

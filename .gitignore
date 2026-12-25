@@ -8,3 +8,7 @@ __pycache__/
 *.db
 artifacts/
 figures/
+mlartifacts/
+mlruns/
+
+models/
