@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import os
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -20,6 +19,7 @@ from sqlalchemy import create_engine, text
 
 from cloudpulse.config import AppConfig
 from cloudpulse.data.loader import download_month_parquet, load_and_clean_trips
+from cloudpulse.db_url import resolve_database_url
 from cloudpulse.evaluation.conformal import evaluate_conformal
 from cloudpulse.evaluation.perf import benchmark_inference_latency
 from cloudpulse.evaluation.promotion_gate import (
@@ -80,16 +80,6 @@ def run_step_with_retry[T](
             if attempt < retries:
                 time.sleep(backoff_seconds * (2 ** (attempt - 1)))
     raise RuntimeError(f"DAG step '{step_name}' failed after {retries} attempts") from last_exc
-
-
-def resolve_database_url(explicit_url: str | None = None) -> str:
-    """Resolve Online Feature Store DB URL: Neon PostgreSQL (env) or local SQLite fallback."""
-    if explicit_url:
-        return explicit_url
-    env_url = os.getenv("NEON_DATABASE_URL") or os.getenv("DATABASE_URL")
-    if env_url:
-        return env_url
-    return "sqlite:///cloudpulse_online.db"
 
 
 def materialize_online_features(

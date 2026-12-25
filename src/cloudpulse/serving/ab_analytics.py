@@ -69,6 +69,9 @@ def build_ab_report(
         shadow_stats["mean_abs_diff_min"] = round(float(d_arr.mean()), 4)
         shadow_stats["p95_abs_diff_min"] = round(float(np.percentile(d_arr, 95)), 4)
 
+    # Champion rows that have a shadow pair belong to shadow mode, not to the canary split
+    shadow_ids = {r["request_id"] for r in chall_shadow}
+    canary_champ = [r for r in champ_live if r["request_id"] not in shadow_ids]
     if len(chall_live) == 0 and len(chall_shadow) > 0:
         srm: dict[str, Any] = {
             "srm_checked": False,
@@ -77,7 +80,7 @@ def build_ab_report(
             "reason": "shadow_mode_only",
         }
     else:
-        srm = compute_srm_check(len(champ_live), len(chall_live), expected_canary_ratio)
+        srm = compute_srm_check(len(canary_champ), len(chall_live), expected_canary_ratio)
     return {
         "total_logs": len(rows),
         "champion": _stats(champ_live),

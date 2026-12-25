@@ -1,4 +1,4 @@
-# Multi-Stage Production Dockerfile for CloudPulse ML Platform (HF Spaces & Cloud Run ready)
+# Multi-Stage Production Dockerfile for CloudPulse ML Platform (Render & Cloud Run ready)
 FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim AS builder
 
 WORKDIR /app
@@ -10,11 +10,18 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY src ./src
 RUN uv sync --frozen --no-dev
 
-# --- Runtime Stage (Minimal, Non-Root, HF Spaces UID 1000 compatible) ---
+# --- Runtime Stage (Minimal, Non-Root UID 1000) ---
 FROM python:3.12-slim-bookworm AS runtime
+
+# LightGBM needs the OpenMP runtime, which the slim image does not include
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
 
 RUN useradd -m -u 1000 appuser
 WORKDIR /app
+# The local SQLite fallback creates its file in /app
+RUN chown appuser:appuser /app
 
 COPY --from=builder --chown=appuser:appuser /app/.venv /app/.venv
 COPY --from=builder --chown=appuser:appuser /app/src /app/src
