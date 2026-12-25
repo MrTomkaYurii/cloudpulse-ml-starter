@@ -1,7 +1,11 @@
 """Lecture 03 Live Demo: Split Conformal Prediction finite-sample guarantee."""
-import math, numpy as np
+import math
+
 import lightgbm as lgb
+import numpy as np
+
 from bikepulse.data import generate_bikepulse_trips
+
 
 def main() -> None:
     df = generate_bikepulse_trips(n_rows=6000, seed=42, inject_defects=False)
