@@ -1,0 +1,21 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: cloudpulse
+    runtime: docker
+    plan: free
+    region: frankfurt
+    # /ready returns 503 until the models are loaded, so a broken release never gets traffic
+    healthCheckPath: /ready
+    # Lab 7: switch to checksPass, then a commit with a red CI is not deployed
+    autoDeployTrigger: commit
+    envVars:
+      - key: PORT
+        value: "7860"
+      - key: ROUTING_MODE
+        value: shadow
+      - key: CANARY_RATIO
+        value: "0.2"
+      # the value is entered in the Render dashboard, never in Git
+      - key: NEON_DATABASE_URL
+        sync: false
