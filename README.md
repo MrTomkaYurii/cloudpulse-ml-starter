@@ -55,3 +55,10 @@ git push origin v0.5
 | `starter/lab-08` | `v0.8` | Prometheus + Grafana Cloud, PSI & Domain Classifier Drift, Hysteresis Auto-Retrain |
 | `starter/lab-09` | `v0.9` | Real-Time TreeSHAP (`POST /explain`), Slice Fairness Audit, LLMOps Guardrails |
 | `starter/lab-10` | `v1.0` | Terraform IaC, FinOps TCO-аналіз, Model Card, Runbook, ML Test Score 28/28 |
+
+## Код лекцій
+
+Приклади з лекцій лежать у цьому самому репозиторії, у гілках `lec-01` … `lec-10`. Це окремий навчальний проєкт BikePulse, у лабораторні його код не переносять. Зручно тримати його в окремій теці:
+```bash
+git clone -b lec-01 https://github.com/MrTomkaYurii/cloudpulse-ml-starter.git bikepulse
+```
