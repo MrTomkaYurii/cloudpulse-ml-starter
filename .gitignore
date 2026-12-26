@@ -32,3 +32,6 @@ mlartifacts/
 Thumbs.db
 .vscode/*
 !.vscode/settings.json
+
+# Навчальна тривога ЛР 10
+practice/lab-10/sandbox/
