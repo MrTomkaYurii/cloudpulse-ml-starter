@@ -9,9 +9,14 @@ from typing import Any, Literal
 
 import httpx
 import yaml
-from pydantic import BaseModel, Field
+from loguru import logger
+from pydantic import BaseModel, ConfigDict, Field
 
 from cloudpulse.llmops.guardrails import sanitize_llm_input
+
+# Будь-який сервіс із API, сумісним з OpenAI: Groq, Gemini або локальна Ollama
+DEFAULT_LLM_BASE_URL = "https://api.groq.com/openai/v1"
+DEFAULT_LLM_MODEL = "openai/gpt-oss-20b"
 
 
 class DriftIncidentReport(BaseModel):
@@ -87,30 +92,70 @@ def _deterministic_grounded_diagnosis(
     )
 
 
+class _LlmAnswer(BaseModel):
+    """Лише ті поля, які заповнює модель: версію промпту й назву сервісу додає наш код."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    severity: Literal["low", "medium", "critical"]
+    affected_features: list[str]
+    root_cause_hypotheses: list[str]
+    recommended_actions: list[str]
+    requires_human_approval: bool
+
+
+def _ask_llm(spec: dict[str, Any], user_text: str) -> tuple[dict[str, Any], str]:
+    """Надсилає запит у форматі OpenAI Chat Completions і повертає JSON-відповідь та назву моделі."""
+    base = os.getenv("LLM_BASE_URL", DEFAULT_LLM_BASE_URL).rstrip("/")
+    model = os.getenv("LLM_MODEL", DEFAULT_LLM_MODEL)
+    key = os.getenv("LLM_API_KEY", "")
+    resp = httpx.post(
+        f"{base}/chat/completions",
+        headers={"Authorization": f"Bearer {key}"} if key else {},
+        json={
+            "model": model,
+            "temperature": float(spec.get("temperature", 0.1)),
+            "max_tokens": int(spec.get("max_tokens", 2048)),
+            "messages": [
+                {"role": "system", "content": str(spec.get("system_prompt", ""))},
+                {"role": "user", "content": user_text},
+            ],
+            "response_format": {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "drift_incident_report",
+                    "strict": True,
+                    "schema": _LlmAnswer.model_json_schema(),
+                },
+            },
+        },
+        timeout=60.0,
+    )
+    resp.raise_for_status()
+    answer = _LlmAnswer.model_validate_json(resp.json()["choices"][0]["message"]["content"])
+    if answer.severity == "critical":  # це правило не довіряємо моделі
+        answer.requires_human_approval = True
+    return answer.model_dump(), model
+
+
 def analyze_drift_incident(
     drift_payload: dict[str, Any],
     prompt_path: Path = Path("prompts/drift_copilot_v1.yaml"),
     use_remote_llm: bool = False,
 ) -> DriftIncidentReport:
-    """Analyze drift JSON with Guardrails, optional HF Inference API, and grounded fallback."""
+    """Analyze drift JSON with Guardrails, an optional LLM (OpenAI-compatible API), and grounded fallback."""
     spec = load_prompt_spec(prompt_path)
     p_ver = str(spec.get("version", "1.0.0"))
     raw_text = sanitize_llm_input(json.dumps(drift_payload))
 
-    hf_token = os.getenv("HF_TOKEN")
-    if use_remote_llm and hf_token:
+    if use_remote_llm:
         try:
-            resp = httpx.post(
-                "https://api-inference.huggingface.co/models/mistralai/Mistral-7B-Instruct-v0.3",
-                headers={"Authorization": f"Bearer {hf_token}"},
-                json={"inputs": f"{spec.get('system_prompt', '')}\n\nJSON:\n{raw_text}"},
-                timeout=15.0,
-            )
-            if resp.status_code == 200:
-                parsed = json.loads(resp.json()[0]["generated_text"])
-                return DriftIncidentReport(**parsed, prompt_version=p_ver, provider="hf-inference")
-        except Exception:  # noqa: BLE001
-            pass
+            answer, model = _ask_llm(spec, raw_text)
+            return DriftIncidentReport(**answer, prompt_version=p_ver, provider=model)
+        except httpx.HTTPStatusError as exc:
+            logger.warning("Мовна модель відповіла кодом {}: беру правила", exc.response.status_code)
+        except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as exc:
+            logger.warning("Мовна модель не дала придатної відповіді ({}): беру правила", type(exc).__name__)
 
     return _deterministic_grounded_diagnosis(drift_payload, prompt_version=p_ver)
 

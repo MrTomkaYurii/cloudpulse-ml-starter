@@ -1,0 +1,60 @@
+# Збірка образу та навантажувальний тест ЛР 5 на сервері GitHub.
+name: load-test
+on:
+  workflow_dispatch:
+  push:
+    branches: [lab-05]
+    paths: ["Dockerfile", "src/**", "load_tests/**", ".github/workflows/load-test.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  load-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - name: Моделі для образу
+        run: |
+          uv sync --frozen
+          uv run cloudpulse export-onnx
+      - name: Збірка образу
+        run: |
+          docker build -t cloudpulse:ci .
+          docker images cloudpulse:ci --format '### Образ: {{.Size}}' >> "$GITHUB_STEP_SUMMARY"
+      - name: Запуск контейнера з тими самими обмеженнями, що й локально
+        run: |
+          docker run -d --name api -p 7860:7860 --cpus=1 --memory=512m cloudpulse:ci
+          for _ in $(seq 1 60); do
+            curl -sf http://127.0.0.1:7860/health && exit 0
+            sleep 2
+          done
+          docker logs api
+          exit 1
+      - name: Три тести
+        run: |
+          mkdir -p load
+          {
+            echo "| Користувачів | Запитів | Помилок | RPS | P50, мс | P95, мс |"
+            echo "|---:|---:|---:|---:|---:|---:|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          for u in 10 50 100; do
+            uvx locust -f load_tests/locustfile.py --host http://127.0.0.1:7860 \
+              --headless -u "$u" -r 10 -t 1m --csv "load/u$u" --only-summary --exit-code-on-error 0
+            python3 -c "
+          import csv, sys
+          r = [x for x in csv.DictReader(open(f'load/u{sys.argv[1]}_stats.csv')) if x['Name'] == 'Aggregated'][0]
+          print('|', ' | '.join([sys.argv[1], r['Request Count'], r['Failure Count'],
+                format(float(r['Requests/s']), '.1f'), r['50%'], r['95%']]), '|')
+          " "$u" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Стан контейнера
+        if: always()
+        run: docker stats --no-stream api; docker logs --tail 50 api
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: locust-csv
+          path: load/
