@@ -1,0 +1,43 @@
+# ЛР 10: інфраструктура створюється на сервері GitHub в емуляторі AWS. Облікового запису AWS не треба.
+name: terraform
+on:
+  workflow_dispatch:
+  push:
+    branches: [lab-10]
+    paths: ["infra/**", ".github/workflows/terraform.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  apply-on-emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      moto:
+        image: motoserver/moto:latest
+        ports: ["5000:5000"]
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - name: Перевірка опису
+        run: |
+          terraform fmt -check
+          terraform init -backend=false -input=false
+          terraform validate
+      - name: Створення ресурсів
+        run: |
+          cp ../emulator/emulator_override.tf .
+          terraform plan -input=false -out=tfplan
+          terraform apply -input=false tfplan
+          { echo '### Створені ресурси'; echo '```'; terraform state list; terraform output; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Повторний запуск нічого не змінює
+        run: terraform plan -input=false -detailed-exitcode
+      - name: Прибирання
+        if: always()
+        run: terraform destroy -input=false -auto-approve

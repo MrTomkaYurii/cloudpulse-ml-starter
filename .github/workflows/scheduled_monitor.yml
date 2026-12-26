@@ -4,19 +4,39 @@ on:
   schedule:
     - cron: "0 4 * * 1"
   workflow_dispatch:
+    inputs:
+      current_month:
+        description: "Місяць, який порівнюємо з еталоном"
+        default: "2024-06"
   repository_dispatch:
     types: [drift_detected_retrain]
+
+permissions:
+  contents: read
 
 jobs:
   monitor-and-retrain:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v4
       - run: uv sync --frozen
       - name: Run Drift Audit
         if: github.event_name != 'repository_dispatch'
-        run: uv run cloudpulse monitor-drift --config configs/base.yaml --current-month 2024-06
+        env:
+          CURRENT_MONTH: ${{ inputs.current_month || '2024-06' }}
+        run: |
+          uv run cloudpulse monitor-drift --config configs/base.yaml --current-month "$CURRENT_MONTH"
+          cat reports/v0.8_observability_drift_report.md >> "$GITHUB_STEP_SUMMARY"
       - name: Run Continuous Training DAG (on Drift Trigger)
         if: github.event_name == 'repository_dispatch'
         run: uv run cloudpulse run-ct --config configs/base.yaml --oot-month 2024-03
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: drift-report
+          path: |
+            reports/
+            artifacts/drift_report.json
+          if-no-files-found: ignore

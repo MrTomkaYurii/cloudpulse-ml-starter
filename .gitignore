@@ -37,3 +37,13 @@ Thumbs.db
 
 # Навчальна тривога ЛР 10
 practice/lab-10/sandbox/
+
+# Токен Grafana Cloud (ЛР 8)
+monitoring/grafana_cloud_token
+
+# Terraform (ЛР 10)
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+infra/terraform/*_override.tf
