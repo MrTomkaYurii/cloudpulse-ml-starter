@@ -7,4 +7,4 @@
 #   5. запуск uvicorn cloudpulse.serving.app:app на 0.0.0.0;
 #   6. у runtime встановлено libgomp1 (потрібна LightGBM, у slim-образі її немає);
 #   7. користувач має право запису в /app (там створюється локальна база SQLite).
-#   Розмір образу менший за 1 ГБ.
+#   CONTENT SIZE образу (docker images) менший за 600 МБ. DISK USAGE більший: це розпаковані файли.
