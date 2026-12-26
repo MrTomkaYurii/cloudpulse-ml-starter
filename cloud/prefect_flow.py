@@ -43,6 +43,10 @@ def load_secrets() -> list[str]:
             found.append(f"{env} (блок {block})")
         except ValueError:  # такого блоку не створено
             continue
+    # Prefect приносить SQLAlchemy 2.0, а вона для postgresql:// шукає psycopg2. У проєкті psycopg 3.
+    url = os.getenv("NEON_DATABASE_URL", "")
+    if url.startswith(("postgresql://", "postgres://")):
+        os.environ["NEON_DATABASE_URL"] = "postgresql+psycopg://" + url.split("://", 1)[1]
     return found
 
 
