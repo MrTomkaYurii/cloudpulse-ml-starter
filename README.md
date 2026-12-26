@@ -20,8 +20,8 @@
 
 ## Швидкий старт на лекції
 ```bash
-git clone https://github.com/MrTomkaYurii/cloudpulse-ml-lectures.git
-cd cloudpulse-ml-lectures
+git clone https://github.com/MrTomkaYurii/cloudpulse-ml-starter.git
+cd cloudpulse-ml-starter
 uv sync
 git checkout lec-01
 uv run python demos/lec01_antipattern_vs_clean.py
