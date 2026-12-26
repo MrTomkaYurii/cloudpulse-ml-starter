@@ -1,0 +1,23 @@
+# Той самий збір метрик, що й у prometheus.yml, плюс копія в Grafana Cloud.
+# Токен сюди не пишуть: він лежить у файлі monitoring/grafana_cloud_token, який Git не бачить.
+global:
+  scrape_interval: 60s
+  external_labels:
+    source: laptop
+
+scrape_configs:
+  - job_name: "cloudpulse-api"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["host.docker.internal:7860"]
+
+remote_write:
+  - url: "<Remote Write Endpoint з Grafana Cloud>"
+    basic_auth:
+      username: "<Username / Instance ID>"
+      password_file: /etc/prometheus/grafana_cloud_token
+    write_relabel_configs:
+      # У хмару йдуть лише метрики нашого сервісу: безкоштовний план рахує активні ряди.
+      - source_labels: [__name__]
+        regex: "cloudpulse_.*|up"
+        action: keep

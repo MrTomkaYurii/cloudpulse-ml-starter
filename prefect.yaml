@@ -1,13 +1,28 @@
-# Prefect Cloud Deployment Blueprint (Honors Tier — Lab04)
+# Запуск конвеєра ЛР 4 у Prefect Cloud на безкоштовних серверах Prefect (пул prefect:managed).
+# Перед розгортанням замініть <логін> і <репозиторій> та створіть блок Secret "github-token".
 name: cloudpulse-ct-pipeline
-prefect-version: 3.0.0
+prefect-version: 3.4.0
+
+pull:
+  - prefect.deployments.steps.git_clone:
+      id: clone
+      repository: https://github.com/<логін>/<репозиторій>.git
+      branch: lab-04
+      access_token: "{{ prefect.blocks.secret.github-token }}"
+  - prefect.deployments.steps.run_shell_script:
+      script: python -m pip install --quiet --root-user-action=ignore .
+      directory: "{{ clone.directory }}"
+      stream_output: true
 
 deployments:
-  - name: monthly-continuous-training
-    entrypoint: src/cloudpulse/pipelines/ct_pipeline.py:run_continuous_training_dag
+  - name: monthly-retrain
+    entrypoint: cloud/prefect_flow.py:retrain_flow
     parameters:
       oot_month: "2024-03"
-      run_label: "scheduled_monthly_ct"
+    work_pool:
+      name: cloudpulse-managed
+      job_variables:
+        image: prefecthq/prefect:3-python3.12
     schedules:
       - cron: "0 3 5 * *"
         timezone: "UTC"
